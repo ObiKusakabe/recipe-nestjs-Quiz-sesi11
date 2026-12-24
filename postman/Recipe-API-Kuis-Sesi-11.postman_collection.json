@@ -1,0 +1,205 @@
+{
+  "info": {
+    "_postman_id": "8a2f7c10-5b4d-4d8e-9b11-202612230011",
+    "name": "Recipe API - Kuis Sesi 11",
+    "description": "Koleksi pengujian Postman untuk Kuis Sesi 11 Recipe Management API (POST /recipes dan GET /recipes).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. POST - Create Recipe (Valid)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/recipes",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Nasi Goreng\",\n  \"code\": \"RCP-001\",\n  \"duration\": 20,\n  \"servings\": 2,\n  \"category\": \"Masakan\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('POST valid recipe returns 201 Created', function () { pm.response.to.have.status(201); });",
+              "const body = pm.response.json();",
+              "pm.test('Created document contains code RCP-001', function () { pm.expect(body.code).to.eql('RCP-001'); });",
+              "pm.test('isPublished defaults to true', function () { pm.expect(body.isPublished).to.eql(true); });",
+              "pm.test('timestamps exist', function () { pm.expect(body).to.have.property('createdAt'); pm.expect(body).to.have.property('updatedAt'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. GET - Find All Recipes",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/recipes"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('GET all recipes returns 200 OK', function () { pm.response.to.have.status(200); });",
+              "pm.test('Response is a JSON array', function () { pm.expect(pm.response.json()).to.be.an('array'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. POST - Invalid Servings (-5)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/recipes",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Soto Ayam\",\n  \"code\": \"RCP-002\",\n  \"duration\": 35,\n  \"servings\": -5,\n  \"category\": \"Masakan\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Negative servings rejected with 400 Bad Request', function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. POST - Invalid Code Format (RCP-1)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/recipes",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Rendang Sapi\",\n  \"code\": \"RCP-1\",\n  \"duration\": 120,\n  \"servings\": 4,\n  \"category\": \"Masakan\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Invalid code format rejected with 400 Bad Request', function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. POST - Missing Required Fields",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/recipes",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"RCP-003\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Missing required fields rejected with 400 Bad Request', function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. POST - Duplicate Code (RCP-001)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/recipes",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Nasi Goreng Spesial\",\n  \"code\": \"RCP-001\",\n  \"duration\": 25,\n  \"servings\": 2,\n  \"category\": \"Masakan\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Duplicate recipe code returns 409 Conflict', function () { pm.response.to.have.status(409); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
